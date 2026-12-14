@@ -1,3 +1,4 @@
+# this is a bot testing
 """
 Comment auditor utility module to process lines and append/ensure the comment 'thi is a python app'.
 """
