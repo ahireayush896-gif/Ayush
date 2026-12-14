@@ -1,8 +1,14 @@
+# this is a bot testing
 import os
 import unittest
 from comment_auditor import audit_line, process_file
 
 class TestCommentAudit(unittest.TestCase):
+    def test_first_line_bot_comment(self):
+        with open("comment_auditor.py", "r", encoding="utf-8") as f:
+            first_line = f.readline().strip()
+            self.assertEqual(first_line, "# this is a bot testing")
+
     def test_audit_line_basic(self):
         line = "print('hello')"
         result = audit_line(line)
