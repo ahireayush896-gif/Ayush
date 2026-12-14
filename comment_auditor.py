@@ -1,45 +1,102 @@
-# this is a bot testing
+#!/usr/bin/env python3
 """
-Comment auditor utility module to process lines and append/ensure the comment 'thi is a python app'.
+Python CRUD Calculator with History Management.
+Provides basic arithmetic operations (add, subtract, multiply, divide)
+and stores calculation records (CRUD operations on history).
 """
 
-import os
+import sys
+
+class Calculator:
+    def __init__(self):
+        self.history = []
+
+    def create_calculation(self, op: str, a: float, b: float, result: float) -> dict:
+        """Create and store a new calculation record."""
+        record = {
+            "id": len(self.history) + 1,
+            "op": op,
+            "a": a,
+            "b": b,
+            "result": result
+        }
+        self.history.append(record)
+        return record
+
+    def read_history(self) -> list:
+        """Retrieve all calculation history records."""
+        return self.history
+
+    def update_calculation(self, record_id: int, new_result: float) -> bool:
+        """Update a calculation result by ID."""
+        for record in self.history:
+            if record["id"] == record_id:
+                record["result"] = new_result
+                return True
+        return False
+
+    def delete_calculation(self, record_id: int) -> bool:
+        """Delete a calculation record by ID."""
+        for i, record in enumerate(self.history):
+            if record["id"] == record_id:
+                self.history.pop(i)
+                return True
+        return False
+
+    def add(self, a: float, b: float) -> float:
+        res = a + b
+        self.create_calculation("add", a, b, res)
+        return res
+
+    def subtract(self, a: float, b: float) -> float:
+        res = a - b
+        self.create_calculation("subtract", a, b, res)
+        return res
+
+    def multiply(self, a: float, b: float) -> float:
+        res = a * b
+        self.create_calculation("multiply", a, b, res)
+        return res
+
+    def divide(self, a: float, b: float) -> float:
+        if b == 0:
+            raise ValueError("Division by zero is not allowed.")
+        res = a / b
+        self.create_calculation("divide", a, b, res)
+        return res
 
 
-def audit_line(line: str) -> str:
-    """
-    Appends or ensures the comment 'thi is a python app' is added to the line.
-    Preserves trailing newline if present.
-    """
-    comment = "# thi is a python app"
-    # Check if newline is at the end
-    has_newline = line.endswith("\n")
-    stripped_line = line.rstrip("\r\n")
+def main():
+    calc = Calculator()
+    print("========================================")
+    print("      PYTHON CRUD CALCULATOR DEMO       ")
+    print("========================================")
 
-    # If line is empty or whitespace-only, we can still comment it or keep it
-    if not stripped_line:
-        return f"{comment}\n" if has_newline else comment
+    # Perform basic calculations
+    print(f"Adding 10 + 5 = {calc.add(10, 5)}")
+    print(f"Multiplying 7 * 6 = {calc.multiply(7, 6)}")
+    print(f"Subtracting 20 - 8 = {calc.subtract(20, 8)}")
+    print(f"Dividing 100 / 4 = {calc.divide(100, 4)}")
 
-    # If comment is already present, don't duplicate it unnecessarily
-    if comment in stripped_line:
-        return line
+    # Read history
+    print("\n--- Current Calculation History (READ) ---")
+    for record in calc.read_history():
+        print(f"ID {record['id']}: {record['a']} {record['op']} {record['b']} = {record['result']}")
 
-    # Append comment with a space separator
-    updated = f"{stripped_line} {comment}"
-    return f"{updated}\n" if has_newline else updated
+    # Update history item ID 2
+    print("\n--- Updating History Record ID 2 (UPDATE) ---")
+    calc.update_calculation(2, 999.0)
+    for record in calc.read_history():
+        if record["id"] == 2:
+            print(f"Updated ID {record['id']} Result: {record['result']}")
+
+    # Delete history item ID 1
+    print("\n--- Deleting History Record ID 1 (DELETE) ---")
+    calc.delete_calculation(1)
+    print(f"Total records remaining: {len(calc.read_history())}")
+    for record in calc.read_history():
+        print(f"ID {record['id']}: {record['a']} {record['op']} {record['b']} = {record['result']}")
 
 
-def process_file(file_path: str) -> None:
-    """
-    Reads a file and edits each line to add the comment 'thi is a python app'.
-    """
-    if not os.path.exists(file_path):
-        raise FileNotFoundError(f"File not found: {file_path}")
-
-    with open(file_path, "r", encoding="utf-8") as f:
-        lines = f.readlines()
-
-    processed_lines = [audit_line(line) for line in lines]
-
-    with open(file_path, "w", encoding="utf-8") as f:
-        f.writelines(processed_lines)
+if __name__ == "__main__":
+    main()
